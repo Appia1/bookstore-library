@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appia Library</title>
+
+<style>
+/* --------------------------------------
+   GLOBAL + MOBILE FIRST STYLING
+--------------------------------------- */
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f3f7;
+}
+
+/* FIX: hidden class */
+.hidden { 
+  display: none !important;
+}
+
+/* --------------------------------------
+   3D FLIP WELCOME SCREEN
+--------------------------------------- */
+#welcomePage {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #4a76fd, #7aa9ff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+  animation: fadeOut 1s ease forwards;
+  animation-delay: 4s;
+}
+
+.welcomeTitle span {
+  display: inline-block;
+  font-size: 55px;
+  font-weight: bold;
+  color: white;
+  opacity: 0;
+  transform: rotateX(90deg);
+  animation: flipIn 0.8s cubic-bezier(.68,-0.55,.27,1.55) forwards;
+}
+
+.welcomeTitle span:nth-child(1)  { animation-delay: 0.1s; }
+.welcomeTitle span:nth-child(2)  { animation-delay: 0.2s; }
+.welcomeTitle span:nth-child(3)  { animation-delay: 0.3s; }
+.welcomeTitle span:nth-child(4)  { animation-delay: 0.4s; }
+.welcomeTitle span:nth-child(5)  { animation-delay: 0.5s; }
+.welcomeTitle span:nth-child(6)  { animation-delay: 0.6s; }
+.welcomeTitle span:nth-child(7)  { animation-delay: 0.7s; }
+.welcomeTitle span:nth-child(8)  { animation-delay: 0.8s; }
+.welcomeTitle span:nth-child(9)  { animation-delay: 0.9s; }
+.welcomeTitle span:nth-child(10) { animation-delay: 1.0s; }
+.welcomeTitle span:nth-child(11) { animation-delay: 1.1s; }
+.welcomeTitle span:nth-child(12) { animation-delay: 1.2s; }
+
+@keyframes flipIn {
+  0%   { opacity: 0; transform: rotateX(90deg) scale(0.7); }
+  50%  { opacity: 1; transform: rotateX(-20deg) scale(1.1); }
+  100% { transform: rotateX(0deg) scale(1); }
+}
+
+@keyframes fadeOut {
+  to { opacity: 0; visibility: hidden; }
+}
+
+/* --------------------------------------
+   MAIN APP HEADER
+--------------------------------------- */
+#appPage.hidden { display: none; }
+
+header {
+  background: #4a76fd;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+header input {
+  padding: 12px;
+  width: 80%;
+  max-width: 300px;
+  border-radius: 6px;
+  border: none;
+  margin-top: 8px;
+}
+
+header button {
+  padding: 10px 14px;
+  background: white;
+  color: #4a76fd;
+  border-radius: 6px;
+  font-weight: bold;
+  border: none;
+  margin-left: 5px;
+}
+
+.favBtnTop {
+  background: gold;
+  color: black;
+}
+
+/* --------------------------------------
+   LIVE SUGGESTIONS
+--------------------------------------- */
+#suggestions {
+  background: white;
+  width: 90%;
+  max-width: 350px;
+  position: absolute;
+  left: 0; right: 0;
+  margin: auto;
+  top: 115px;
+  z-index: 10;
+  border-radius: 6px;
+  box-shadow: 0 0 6px rgba(0,0,0,0.2);
+}
+
+.suggestion-item {
+  padding: 10px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+.suggestion-item:hover {
+  background: #f0f0f0;
+}
+
+/* --------------------------------------
+   BOOK GRID
+--------------------------------------- */
+#results, #favoritesList {
+  padding: 15px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 15px;
+}
+
+.book-card {
+  background: white;
+  border-radius: 6px;
+  padding: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  position: relative;
+  transition: transform .2s;
+  cursor: pointer;
+}
+
+.book-card:hover { transform: scale(1.03); }
+
+.book-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.favBtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: gold;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 5px;
+}
+
+/* --------------------------------------
+   BOOK DETAILS BOX
+--------------------------------------- */
+#bookDetails {
+  padding: 20px;
+  margin: 15px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 0 8px rgba(0,0,0,0.1);
+  text-align: center;
+}
+
+#bookDetails img {
+  width: 220px;
+  border-radius: 5px;
+}
+
+/* --------------------------------------
+   FAVORITES SECTION
+--------------------------------------- */
+#favoritesSection {
+  background: #fff;
+  margin: 10px;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+/* --------------------------------------
+   RESPONSIVE
+--------------------------------------- */
+@media (min-width: 768px) {
+  header input { width: 350px; }
+}
+</style>
+</head>
+<body>
+
+<!-- --------------------------------------
+     WELCOME SCREEN
+--------------------------------------- -->
+<div id="welcomePage">
+  <h1 class="welcomeTitle">
+    <span>A</span><span>p</span><span>p</span><span>i</span><span>a</span>
+    &nbsp;
+    <span>L</span><span>i</span><span>b</span><span>r</span><span>a</span><span>r</span><span>y</span>
+  </h1>
+</div>
+
+<!-- --------------------------------------
+     MAIN APP
+--------------------------------------- -->
+<div id="appPage" class="hidden">
+
+  <header>
+    <h2>Online Bookstore</h2>
+
+    <input id="searchInput" type="text" placeholder="Search books..." autocomplete="off">
+    <button id="searchBtn">Search</button>
+    <button id="viewFavsBtn" class="favBtnTop">⭐ Favorites</button>
+  </header>
+
+  <div id="suggestions" class="hidden"></div>
+
+  <main>
+    <section id="results"></section>
+    <section id="bookDetails" class="hidden"></section>
+
+    <section id="favoritesSection" class="hidden">
+      <h2>Your Favorites</h2>
+      <div id="favoritesList"></div>
+    </section>
+  </main>
+
+</div>
+
+<script>
+/* --------------------------------------
+   AUTO-HIDE WELCOME PAGE
+--------------------------------------- */
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("welcomePage").style.display = "none";
+    document.getElementById("appPage").classList.remove("hidden");
+  }, 4500);
+});
+
+/* SELECTORS */
+const searchInput = document.getElementById("searchInput");
+const suggestions = document.getElementById("suggestions");
+const results = document.getElementById("results");
+const bookDetails = document.getElementById("bookDetails");
+const favoritesList = document.getElementById("favoritesList");
+const favoritesSection = document.getElementById("favoritesSection");
+
+/* FAVORITES */
+let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
+
+function saveFavs() {
+  localStorage.setItem("favorites", JSON.stringify(favorites));
+}
+
+function toggleFavorite(book) {
+  const exists = favorites.some(f => f.key === book.key);
+  if (exists) favorites = favorites.filter(f => f.key !== book.key);
+  else favorites.push(book);
+  saveFavs();
+  renderFavorites();
+}
+
+function renderFavorites() {
+  favoritesList.innerHTML = "";
+  if (favorites.length === 0) {
+    favoritesList.innerHTML = "<p>No favorites yet.</p>";
+    return;
+  }
+  favorites.forEach(b => createBookCard(b, favoritesList, true));
+}
+
+/* --------------------------------------
+   LIVE SUGGESTIONS
+--------------------------------------- */
+searchInput.addEventListener("input", async () => {
+  const q = searchInput.value.trim();
+
+  if (q.length < 2) {
+    suggestions.classList.add("hidden");
+    return;
+  }
+
+  const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=5`);
+  const data = await res.json();
+
+  suggestions.innerHTML = "";
+
+  if (data.docs.length === 0) {
+    suggestions.classList.add("hidden");
+    return;
+  }
+
+  data.docs.forEach(book => {
+    const item = document.createElement("div");
+    item.className = "suggestion-item";
+    item.textContent = book.title;
+
+    item.onclick = (e) => {
+      e.stopPropagation();
+      suggestions.classList.add("hidden");
+      searchInput.value = book.title;
+      searchBooks();
+    };
+
+    suggestions.appendChild(item);
+  });
+
+  suggestions.classList.remove("hidden");
+});
+
+/* SEARCH */
+document.getElementById("searchBtn").onclick = searchBooks;
+
+async function searchBooks() {
+  const q = searchInput.value.trim();
+  if (!q) return;
+
+  results.innerHTML = "<p>Searching...</p>";
+  suggestions.classList.add("hidden");
+
+  const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}`);
+  const data = await res.json();
+
+  results.innerHTML = "";
+  data.docs.slice(0, 20).forEach(book => createBookCard(book, results));
+}
+
+/* CREATE BOOK CARD */
+function createBookCard(book, container, inFavorites = false) {
+  const cover = book.cover_i
+    ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
+    : "https://via.placeholder.com/200x300?text=No+Cover";
+
+  const card = document.createElement("div");
+  card.className = "book-card";
+
+  card.innerHTML = `
+    <button class="favBtn">${inFavorites ? "❌" : "⭐"}</button>
+    <img src="${cover}">
+    <h4>${book.title}</h4>
+    <p>${book.author_name ? book.author_name.join(", ") : "Unknown"}</p>
+  `;
+
+  card.querySelector(".favBtn").onclick = (e) => {
+    e.stopPropagation();
+    toggleFavorite(book);
+  };
+
+  card.onclick = () => showBookDetails(book);
+
+  container.appendChild(card);
+}
+
+/* BOOK DETAILS */
+function showBookDetails(book) {
+  const cover = book.cover_i
+    ? `https://covers.openlibrary.org/b/id/${book.cover_i}-L.jpg`
+    : "https://via.placeholder.com/300x400?text=No+Cover";
+
+  bookDetails.innerHTML = `
+    <h2>${book.title}</h2>
+    <img src="${cover}">
+    <p><strong>Author:</strong> ${book.author_name ? book.author_name.join(", ") : "Unknown"}</p>
+    <p><strong>Published:</strong> ${book.first_publish_year || "Unknown"}</p>
+    <p><strong>Pages:</strong> ${book.number_of_pages_median || "Unknown"}</p>
+  `;
+  bookDetails.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* FAVORITES TOGGLE */
+document.getElementById("viewFavsBtn").onclick = () => {
+  favoritesSection.classList.toggle("hidden");
+  renderFavorites();
+};
+
+/* HIDE SUGGESTIONS WHEN CLICKING OUTSIDE */
+document.addEventListener("click", (e) => {
+  if (!suggestions.contains(e.target) && e.target !== searchInput) {
+    suggestions.classList.add("hidden");
+  }
+});
+</script>
+
+</body>
+</html>
